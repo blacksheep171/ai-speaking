@@ -28,21 +28,21 @@ export function LessonSidebar({
   const pct = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
 
   return (
-    <aside className="flex flex-col rounded-2xl border border-slate-700/50 bg-slate-800/40 backdrop-blur-sm overflow-hidden">
+ <aside className="flex flex-col rounded-3xl border border-line bg-ice overflow-hidden">
       {/* Header */}
-      <div className="border-b border-slate-700/40 p-4">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+ <div className="border-b border-line p-4">
+ <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-soft">
           Course Progress
         </p>
         <div className="mb-1 flex items-center justify-between text-xs">
-          <span className="text-slate-400">
+ <span className="text-ink-soft">
             {completedCount}/{lessons.length} lessons
           </span>
-          <span className="font-semibold text-indigo-400">{pct}%</span>
+ <span className="font-semibold text-brand">{pct}%</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-slate-700/60">
+ <div className="h-1.5 overflow-hidden rounded-full bg-sky-soft">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-700"
+            className="h-full rounded-full bg-gradient-to-r from-sky to-brand transition-all duration-700"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -61,18 +61,18 @@ export function LessonSidebar({
               href={`/courses/${courseId}/lessons/${lesson.id}`}
               className={`flex items-center gap-3 px-4 py-3 text-sm transition-all ${
                 isCurrent
-                  ? 'bg-indigo-500/10 text-indigo-300'
-                  : 'text-slate-400 hover:bg-slate-700/30 hover:text-slate-200'
+                  ? 'bg-brand/10 text-brand'
+                  : 'text-ink-soft hover:bg-sky-soft hover:text-ink'
               }`}
             >
               {/* Status icon */}
               <span
                 className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all ${
                   isCompleted
-                    ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30'
+                    ? 'bg-mint-soft text-[#1f6b24] ring-1 ring-current/20'
                     : isCurrent
-                      ? 'bg-indigo-500/20 text-indigo-400 ring-1 ring-indigo-500/40'
-                      : 'bg-slate-700/50 text-slate-500 ring-1 ring-slate-700/60'
+                      ? 'bg-brand/20 text-brand ring-1 ring-brand/30'
+                      : 'bg-sky-soft text-ink-soft ring-1 ring-brand/30'
                 }`}
               >
                 {isCompleted ? (
@@ -91,7 +91,7 @@ export function LessonSidebar({
 
               {/* Current indicator */}
               {isCurrent && (
-                <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-400 animate-pulse" />
+                <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-brand" />
               )}
             </a>
           );

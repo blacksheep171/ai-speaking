@@ -13,6 +13,7 @@ import {
   type ConversationMessageItem,
 } from '@/lib/conversations';
 import { useAudioRecorder } from '@/hooks/useAudioRecorder';
+import { Icon, type IconName } from '@/components/Icon';
 
 export default function ConversationStudioPage() {
   const params = useParams();
@@ -235,134 +236,141 @@ export default function ConversationStudioPage() {
     }
   };
 
+  const ROLE_ICON: Record<string, { icon: IconName; tone: string; name: string }> = {
+    Teacher: { icon: 'sparkles', tone: 'bg-sun-soft text-[#6a4800]', name: 'Teacher Tilly' },
+    Friend: { icon: 'heart', tone: 'bg-[#ffdbd0] text-coral-deep', name: 'Bao the Panda' },
+    Interviewer: { icon: 'explore', tone: 'bg-sky-soft text-brand-deep', name: 'Captain Curious' },
+    'IELTS Examiner': { icon: 'stories', tone: 'bg-mint-soft text-[#1f6b24]', name: 'Mira the Storyteller' },
+    'Business Partner': { icon: 'globe', tone: 'bg-sky-soft text-brand-deep', name: 'Max the Market Seller' },
+  };
+  const buddy = ROLE_ICON[conversation?.aiRole ?? 'Teacher'] ?? ROLE_ICON['Teacher'];
+  const ended = conversation?.status === 'ended';
+
   return (
-    <div className="h-screen bg-slate-950 text-slate-100 flex flex-col font-sans overflow-hidden">
+    <div className="sky-canvas flex h-dvh flex-col overflow-hidden">
       {/* Top Studio Bar */}
-      <header className="h-16 px-4 md:px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0 z-20">
-        <div className="flex items-center gap-3">
+      <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b-[1.5px] border-line bg-white/90 px-3 backdrop-blur-xl md:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
+            type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 md:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-sky-soft md:hidden"
+            aria-label="Toggle recent chats"
+            aria-expanded={sidebarOpen}
           >
-            ☰
+            <Icon name="menu" size={22} />
           </button>
           <Link
             href="/conversations"
-            className="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+            className="hidden min-h-11 items-center gap-1 rounded-full px-3 text-sm font-bold text-brand hover:bg-sky-soft sm:flex"
           >
-            ← Lobby
+            <Icon name="arrowRight" size={16} className="rotate-180" /> Lobby
           </Link>
-          <span className="text-slate-700">|</span>
-          <div className="flex items-center gap-2">
-            <span className="text-lg">
-              {conversation?.aiRole === 'Interviewer'
-                ? '💼'
-                : conversation?.aiRole === 'Friend'
-                ? '☕'
-                : conversation?.aiRole === 'IELTS Examiner'
-                ? '🏛️'
-                : conversation?.aiRole === 'Business Partner'
-                ? '📈'
-                : '🎓'}
-            </span>
-            <div>
-              <h1 className="text-sm font-bold text-white truncate max-w-[200px] md:max-w-md">
-                {conversation?.title || 'Speaking Practice Session'}
-              </h1>
-              <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                <span>{conversation?.topic || 'Daily Conversation'}</span>
-                <span>•</span>
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    conversation?.status === 'active' ? 'text-emerald-400' : 'text-slate-400'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      conversation?.status === 'active' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
-                    }`}
-                  />
-                  {conversation?.status === 'active' ? 'Active Session' : 'Ended'}
-                </span>
-              </div>
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${buddy.tone}`}>
+            <Icon name={buddy.icon} size={20} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="max-w-[40vw] truncate text-sm font-extrabold text-ink sm:max-w-xs md:max-w-md">
+              {conversation?.title || 'Speaking adventure'}
+            </h1>
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink-soft">
+              <span className="truncate">{buddy.name}</span>
+              <span aria-hidden="true">·</span>
+              <span className={`inline-flex items-center gap-1 ${ended ? '' : 'text-[#1f6b24]'}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${ended ? 'bg-ink-soft/50' : 'bg-mint'}`} />
+                {ended ? 'Finished' : 'Active'}
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {conversation?.status === 'active' && (
-            <button
-              onClick={handleEndConversation}
-              className="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-            >
-              End Session
+            <button type="button" onClick={handleEndConversation} className="btn btn-soft btn-sm">
+              Finish
             </button>
           )}
-          <Link
-            href="/conversations"
-            className="text-xs px-3.5 py-1.5 rounded-lg font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors"
-          >
-            + New Chat
+          <Link href="/conversations" className="btn btn-primary btn-sm">
+            <Icon name="plus" size={16} /> <span className="hidden sm:inline">New chat</span>
           </Link>
         </div>
       </header>
 
       {/* Main Studio Body: Sidebar + Chat Stream */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="relative flex flex-1 overflow-hidden">
+        {sidebarOpen && (
+          <button
+            type="button"
+            aria-label="Close recent chats"
+            className="absolute inset-0 z-20 bg-ink/40 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
         {/* Left Conversation History Sidebar */}
         <aside
-          className={`absolute md:static top-0 bottom-0 left-0 z-30 w-72 bg-slate-900/95 md:bg-slate-900 border-r border-slate-800 p-4 flex flex-col gap-3 transition-transform duration-200 ${
+          className={`absolute bottom-0 left-0 top-0 z-30 flex w-72 max-w-[85vw] flex-col gap-3 border-r-[1.5px] border-line bg-white p-4 transition-transform duration-200 md:static md:max-w-none md:bg-white/80 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           }`}
         >
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Recent Sessions
-            </span>
+          <div className="flex items-center justify-between border-b border-line pb-2">
+            <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-ink-soft">Recent chats</span>
             <button
+              type="button"
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-slate-400 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sky-soft md:hidden"
+              aria-label="Close"
             >
-              ✕
+              <Icon name="close" size={18} />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
-            {conversationsList.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  router.push(`/conversations/${item.id}`);
-                  setSidebarOpen(false);
-                }}
-                className={`w-full text-left p-2.5 rounded-xl text-xs transition-colors flex flex-col gap-1 ${
-                  item.id === conversationId
-                    ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                }`}
-              >
-                <div className="font-semibold text-slate-200 truncate">{item.title || item.topic}</div>
-                <div className="text-[10px] text-slate-500 flex items-center justify-between">
-                  <span>{item.aiRole || 'Teacher'}</span>
-                  <span>{item.messageCount} msgs</span>
-                </div>
-              </button>
-            ))}
+          <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
+            {conversationsList.map((item) => {
+              const b = ROLE_ICON[item.aiRole ?? 'Teacher'] ?? ROLE_ICON['Teacher'];
+              const current = item.id === conversationId;
+              return (
+                <button
+                  type="button"
+                  key={item.id}
+                  onClick={() => {
+                    router.push(`/conversations/${item.id}`);
+                    setSidebarOpen(false);
+                  }}
+                  aria-current={current ? 'true' : undefined}
+                  className={`flex min-h-14 w-full items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${
+                    current ? 'border border-brand/40 bg-sky-soft' : 'hover:bg-ice'
+                  }`}
+                >
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${b.tone}`}>
+                    <Icon name={b.icon} size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-ink">{item.title || item.topic}</span>
+                    <span className="block text-xs font-semibold text-ink-soft">
+                      {b.name} · {item.messageCount} msgs
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </aside>
 
         {/* Chat Conversation Area */}
-        <main className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Messages Stream */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+          <div className="flex-1 space-y-5 overflow-y-auto p-4 md:p-6">
             {loading ? (
-              <div className="h-full flex items-center justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+              <div className="flex h-full items-center justify-center" role="status" aria-label="Loading">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand border-t-transparent" />
               </div>
             ) : messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
-                <span className="text-4xl mb-2">💬</span>
-                <p>Say hello to begin your speaking practice!</p>
+              <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+                <span className="animate-float mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white text-brand shadow-[var(--shadow-float)]">
+                  <Icon name="mic" size={34} />
+                </span>
+                <p className="text-lg font-extrabold text-ink">Say hello to {buddy.name}!</p>
+                <p className="mt-1 text-sm font-medium text-ink-soft">Tap the microphone or type to begin.</p>
               </div>
             ) : (
               messages.map((msg) => {
@@ -370,56 +378,37 @@ export default function ConversationStudioPage() {
                 return (
                   <div
                     key={msg.id}
-                    className={`flex items-start gap-3.5 max-w-3xl ${
-                      isAI ? 'mr-auto' : 'ml-auto flex-row-reverse'
-                    }`}
+                    className={`flex max-w-3xl items-end gap-2.5 ${isAI ? 'mr-auto' : 'ml-auto flex-row-reverse'}`}
                   >
-                    {/* Avatar */}
-                    <div
-                      className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-sm font-bold shadow-md ${
-                        isAI
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-emerald-600 text-white'
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                        isAI ? buddy.tone : 'bg-brand text-white'
                       }`}
                     >
-                      {isAI ? 'AI' : 'You'}
-                    </div>
+                      <Icon name={isAI ? buddy.icon : 'user'} size={18} />
+                    </span>
 
-                    {/* Bubble */}
-                    <div className="space-y-1.5 max-w-[85%]">
+                    <div className="max-w-[85%] space-y-1.5">
                       <div
-                        className={`rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
+                        className={`whitespace-pre-wrap px-4 py-3 text-[15px] font-medium leading-relaxed ${
                           isAI
-                            ? 'bg-slate-900 border border-slate-800 text-slate-200 rounded-tl-none'
-                            : 'bg-indigo-600 text-white rounded-tr-none'
+                            ? 'rounded-[1.75rem] rounded-bl-md border-[1.5px] border-line bg-white text-ink shadow-[var(--shadow-cloud)]'
+                            : 'rounded-[1.75rem] rounded-br-md border-2 border-brand/50 bg-sky-soft text-ink'
                         }`}
                       >
                         {msg.message}
                       </div>
 
-                      {/* AI controls: TTS + Model tag */}
                       {isAI && (
-                        <div className="flex items-center gap-2 text-[11px] text-slate-400 pl-1">
+                        <div className="flex items-center gap-2 pl-1 text-xs">
                           <button
+                            type="button"
                             onClick={() => handleToggleSpeech(msg.id, msg.message)}
-                            className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 font-bold text-brand shadow-[var(--shadow-cloud)] transition-colors hover:bg-sky-soft"
                           >
-                            <span>{speakingId === msg.id ? '⏹️ Stop' : '🔊 Listen'}</span>
+                            <Icon name={speakingId === msg.id ? 'close' : 'play'} size={14} />
+                            {speakingId === msg.id ? 'Stop' : 'Listen'}
                           </button>
-                          {msg.modelName && (
-                            <>
-                              <span>•</span>
-                              <span className="text-slate-500 font-mono text-[10px]">
-                                {msg.modelName}
-                              </span>
-                            </>
-                          )}
-                          {msg.tokenUsage && (
-                            <>
-                              <span>•</span>
-                              <span className="text-slate-500 text-[10px]">{msg.tokenUsage} tokens</span>
-                            </>
-                          )}
                         </div>
                       )}
                     </div>
@@ -430,14 +419,14 @@ export default function ConversationStudioPage() {
 
             {/* Typing Indicator */}
             {sending && (
-              <div className="flex items-center gap-3 mr-auto max-w-xl">
-                <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">
-                  AI
-                </div>
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" />
-                  <span className="w-2 h-2 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.2s]" />
-                  <span className="w-2 h-2 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.4s]" />
+              <div className="mr-auto flex items-end gap-2.5" role="status" aria-label={`${buddy.name} is typing`}>
+                <span className={`flex h-9 w-9 items-center justify-center rounded-full ${buddy.tone}`}>
+                  <Icon name={buddy.icon} size={18} />
+                </span>
+                <div className="flex items-center gap-1.5 rounded-[1.75rem] rounded-bl-md border-[1.5px] border-line bg-white px-4 py-3.5">
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-brand" />
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-brand [animation-delay:0.2s]" />
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-brand [animation-delay:0.4s]" />
                 </div>
               </div>
             )}
@@ -446,81 +435,68 @@ export default function ConversationStudioPage() {
           </div>
 
           {/* Bottom Interactive Input Dock */}
-          <div className="p-4 md:p-6 bg-slate-900/90 border-t border-slate-800 backdrop-blur-md">
-            <div className="max-w-4xl mx-auto space-y-2">
-              {/* Voice Recording Active Bar */}
+          <div
+            className="border-t-[1.5px] border-line bg-white/90 p-3 backdrop-blur-xl md:p-5"
+            style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          >
+            <div className="mx-auto max-w-4xl space-y-2">
               {recordingStatus === 'recording' && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-red-950/40 border border-red-500/30 text-red-300 text-xs animate-pulse">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-coral/40 bg-[#ffdbd0] p-3 text-sm font-bold text-coral-deep" role="status">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-                    <span>Recording your voice... ({recordingDuration}s)</span>
+                    <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-coral" />
+                    <span>Listening... {recordingDuration}s</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={resetRecording}
-                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
-                    >
+                    <button type="button" onClick={resetRecording} className="btn btn-soft btn-sm">
                       Cancel
                     </button>
-                    <button
-                      onClick={stopRecording}
-                      className="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold"
-                    >
-                      Done & Send
+                    <button type="button" onClick={stopRecording} className="btn btn-coral btn-sm">
+                      Done &amp; send
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Main Input Form */}
               <form onSubmit={handleSendText} className="flex items-end gap-2">
-                {/* Voice recording trigger button */}
                 <button
                   type="button"
                   onClick={recordingStatus === 'recording' ? stopRecording : startRecording}
-                  disabled={sending || conversation?.status === 'ended'}
-                  title={recordingStatus === 'recording' ? 'Stop recording' : 'Record voice'}
-                  className={`p-3 rounded-xl text-base transition-all shrink-0 ${
-                    recordingStatus === 'recording'
-                      ? 'bg-red-600 text-white animate-pulse'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700'
-                  } disabled:opacity-40`}
+                  disabled={sending || ended}
+                  aria-label={recordingStatus === 'recording' ? 'Stop recording' : 'Record voice'}
+                  className={`btn btn-icon shrink-0 !h-14 !w-14 !min-h-14 ${
+                    recordingStatus === 'recording' ? 'btn-coral mic-pulse animate-pulse' : 'btn-coral'
+                  }`}
                 >
-                  🎙️
+                  <Icon name="mic" size={26} />
                 </button>
 
-                {/* Textarea */}
-                <div className="flex-1 bg-slate-800 border border-slate-700 focus-within:border-indigo-500 rounded-xl transition-colors overflow-hidden">
+                <div className="flex-1 overflow-hidden rounded-[1.5rem] border-2 border-line bg-white transition-colors focus-within:border-brand focus-within:shadow-[0_0_0_4px_rgba(24,134,251,0.15)]">
                   <textarea
                     ref={textareaRef}
                     rows={1}
                     value={inputMessage}
                     onChange={handleTextareaInput}
                     onKeyDown={handleKeyDown}
-                    disabled={sending || conversation?.status === 'ended'}
-                    placeholder={
-                      conversation?.status === 'ended'
-                        ? 'This conversation has ended.'
-                        : 'Type your message in English... (Enter to send)'
-                    }
-                    className="w-full bg-transparent px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-36 disabled:opacity-50"
+                    disabled={sending || ended}
+                    aria-label="Type your message"
+                    placeholder={ended ? 'This chat has finished.' : 'Type or tap the mic to talk...'}
+                    className="max-h-36 min-h-[3.25rem] w-full resize-none bg-transparent px-4 py-3.5 text-[15px] font-medium text-ink placeholder:text-[#8da0b6] focus:outline-none disabled:opacity-50"
                   />
                 </div>
 
-                {/* Send Button */}
                 <button
                   type="submit"
-                  disabled={!inputMessage.trim() || sending || conversation?.status === 'ended'}
-                  className="p-3 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 disabled:hover:bg-indigo-600 transition-colors shrink-0 shadow-md shadow-indigo-600/20"
+                  disabled={!inputMessage.trim() || sending || ended}
+                  aria-label="Send message"
+                  className="btn btn-primary btn-icon shrink-0 !h-14 !w-14 !min-h-14"
                 >
-                  ➤
+                  <Icon name="send" size={22} />
                 </button>
               </form>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                <span>Tip: Press Enter to send, Shift+Enter for new line</span>
-                <span>Supported: Text & Voice input • Auto RAG Augmented</span>
-              </div>
+              <p className="hidden px-1 text-xs font-semibold text-ink-soft sm:block">
+                Press Enter to send · Shift+Enter for a new line
+              </p>
             </div>
           </div>
         </main>

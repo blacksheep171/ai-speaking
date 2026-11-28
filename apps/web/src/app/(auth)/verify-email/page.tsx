@@ -40,8 +40,8 @@ function VerifyEmailContent() {
   if (loading) {
     return (
       <div className="text-center py-8">
-        <div className="inline-block w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm text-gray-600">Verifying your email address...</p>
+        <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="text-sm text-ink-soft">Verifying your email address...</p>
       </div>
     );
   }
@@ -49,16 +49,16 @@ function VerifyEmailContent() {
   if (success) {
     return (
       <div className="text-center space-y-6">
-        <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto text-xl font-bold">
+        <div className="w-14 h-14 rounded-full bg-mint-soft text-[#1f6b24] flex items-center justify-center mx-auto text-xl font-bold">
           ✓
         </div>
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Email Verified!</h2>
-          <p className="text-sm text-gray-500 mt-1">Your email has been successfully verified.</p>
+          <h2 className="text-xl font-extrabold text-ink">Email Verified!</h2>
+          <p className="text-sm text-ink-soft mt-1">Your email has been successfully verified.</p>
         </div>
         <Link
           href="/dashboard"
-          className="block w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition-colors"
+          className="btn btn-primary btn-lg w-full"
         >
           Go to Dashboard
         </Link>
@@ -68,16 +68,16 @@ function VerifyEmailContent() {
 
   return (
     <div className="text-center space-y-6">
-      <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl font-bold">
+      <div className="w-14 h-14 rounded-full bg-danger-soft text-danger flex items-center justify-center mx-auto text-xl font-bold">
         ✕
       </div>
       <div>
-        <h2 className="text-xl font-bold text-gray-900">Verification Failed</h2>
-        <p className="text-sm text-red-600 mt-1">{error}</p>
+        <h2 className="text-xl font-extrabold text-ink">Verification Failed</h2>
+        <p className="text-sm text-danger mt-1">{error}</p>
       </div>
       <Link
         href="/login"
-        className="block w-full py-2.5 px-4 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm transition-colors"
+        className="btn btn-soft w-full"
       >
         Back to Sign In
       </Link>
@@ -87,8 +87,8 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-      <Suspense fallback={<div className="text-center p-4 text-sm text-gray-400">Loading...</div>}>
+    <div className="card-cloud p-6 sm:p-8 shadow-[var(--shadow-float)]">
+      <Suspense fallback={<div className="text-center p-4 text-sm text-ink-soft">Loading...</div>}>
         <VerifyEmailContent />
       </Suspense>
     </div>

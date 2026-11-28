@@ -96,22 +96,22 @@ export function SpeakingPracticeContent({
   }
 
   return (
-    <div className="w-full space-y-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl backdrop-blur-sm">
+ <div className="w-full space-y-6 rounded-3xl border border-line bg-white p-6 shadow-xl ">
       {/* Speaking Exercise Header */}
       <div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-400">
+ <span className="rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
             🎙️ {topic}
           </span>
-          <span className="text-xs text-slate-400">Phase 4 AI Assessment Engine</span>
+ <span className="text-xs text-ink-soft">Phase 4 AI Assessment Engine</span>
         </div>
-        <h2 className="mt-3 text-lg font-bold text-white">Read Aloud or Answer the Prompt:</h2>
-        <div className="mt-3 rounded-xl border border-indigo-500/20 bg-indigo-950/20 p-5">
-          <p className="text-base font-medium leading-relaxed text-indigo-100 sm:text-lg">
+ <h2 className="mt-3 text-lg font-bold text-ink">Read Aloud or Answer the Prompt:</h2>
+ <div className="mt-3 rounded-2xl border border-brand/40 bg-sky-soft p-5">
+ <p className="text-base font-medium leading-relaxed text-brand sm:text-lg">
             &ldquo;{targetText}&rdquo;
           </p>
           {hint && (
-            <p className="mt-2 text-xs italic text-slate-400">
+ <p className="mt-2 text-xs italic text-ink-soft">
               💡 Tip: {hint}
             </p>
           )}
@@ -120,8 +120,8 @@ export function SpeakingPracticeContent({
 
       {/* Errors display */}
       {(error || recorderError) && (
-        <div className="flex items-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-300">
-          <svg className="h-5 w-5 flex-shrink-0 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+ <div className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger-soft p-4 text-xs text-danger">
+ <svg className="h-5 w-5 flex-shrink-0 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <p>{error || recorderError}</p>
@@ -129,7 +129,7 @@ export function SpeakingPracticeContent({
       )}
 
       {/* Recording Studio Panel */}
-      <div className="flex flex-col items-center justify-center gap-6 rounded-2xl border border-slate-800 bg-slate-950/60 py-8 px-4 text-center">
+ <div className="flex flex-col items-center justify-center gap-6 rounded-3xl border border-line bg-white py-8 px-4 text-center">
         {/* Animated Waveform Visualizer */}
         <AudioWaveform
           analyserNode={analyserNode}
@@ -140,13 +140,13 @@ export function SpeakingPracticeContent({
         {/* Timer display */}
         <div className="flex items-center gap-2 text-sm font-mono font-semibold">
           {status === 'recording' && (
-            <span className="flex h-2.5 w-2.5 animate-ping rounded-full bg-rose-500" />
+            <span className="flex h-2.5 w-2.5 animate-pulse rounded-full bg-coral" />
           )}
-          <span className={status === 'recording' ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+ <span className={status === 'recording' ? 'text-danger font-bold' : 'text-ink-soft'}>
             {formatTime(duration)}
           </span>
           {status === 'recording' && (
-            <span className="text-xs font-sans text-rose-400 uppercase tracking-widest font-bold">
+ <span className="text-xs font-sans text-danger uppercase tracking-widest font-bold">
               Recording...
             </span>
           )}
@@ -157,7 +157,7 @@ export function SpeakingPracticeContent({
           {status === 'idle' && (
             <button
               onClick={startRecording}
-              className="flex items-center gap-2.5 rounded-full bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500 hover:scale-105 active:scale-95"
+ className="flex items-center gap-2.5 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:bg-brand hover:scale-105 active:scale-95"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
@@ -169,7 +169,7 @@ export function SpeakingPracticeContent({
           {status === 'recording' && (
             <button
               onClick={stopRecording}
-              className="flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-rose-600/30 transition hover:bg-rose-500 hover:scale-105 active:scale-95"
+              className="flex items-center gap-2 rounded-full bg-coral px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-coral/30 transition hover:bg-coral hover:scale-105 active:scale-95"
             >
               <span className="h-3 w-3 rounded-sm bg-white" />
               Stop Recording
@@ -185,18 +185,18 @@ export function SpeakingPracticeContent({
                 <button
                   onClick={resetRecording}
                   disabled={submitting}
-                  className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white disabled:opacity-50"
+ className="rounded-2xl border border-line bg-ice px-4 py-2.5 text-xs font-semibold text-ink transition hover:bg-sky-soft hover:text-ink disabled:opacity-50"
                 >
                   Re-record
                 </button>
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:from-indigo-500 hover:to-cyan-500 disabled:opacity-50"
+ className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky to-brand px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand/20 transition hover:from-indigo-500 hover:to-cyan-500 disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
-                      <svg className="h-4 w-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+ <svg className="h-4 w-4 animate-spin text-ink" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
@@ -217,7 +217,7 @@ export function SpeakingPracticeContent({
         </div>
 
         {submitting && (
-          <div className="flex items-center gap-2 text-xs text-indigo-400 animate-pulse">
+ <div className="flex items-center gap-2 text-xs text-brand animate-pulse">
             <span>Evaluating Pronunciation, Fluency, Grammar, Vocabulary & Coherence...</span>
           </div>
         )}

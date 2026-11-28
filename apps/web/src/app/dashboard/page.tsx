@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type {
   UserStreakDto,
@@ -12,7 +13,23 @@ import type {
 import { getUserStreak, getUserAchievements } from '../../lib/gamification';
 import { getQuotaStatus, getCurrentSubscription } from '../../lib/subscriptions';
 import { getUserRecommendations } from '../../lib/recommendations';
-import { NotificationBell } from '../../components/NotificationBell';
+import { authStorage } from '../../lib/auth';
+import { Icon, type IconName } from '../../components/Icon';
+
+const PATHWAYS: { title: string; sub: string; count: string; icon: IconName; tone: string; href: string }[] = [
+  { title: 'World Tour', sub: 'Countries & Landmarks', count: '18 Lands', icon: 'globe', tone: 'bg-sun-soft text-[#6a4800]', href: '/courses' },
+  { title: 'Language Garden', sub: '100+ First Words', count: '4 Languages', icon: 'translate', tone: 'bg-sky-soft text-brand-deep', href: '/conversations' },
+  { title: 'Rhythm & Music', sub: 'Indigenous Instruments', count: '12 Tunes', icon: 'music', tone: 'bg-[#ffdbd0] text-coral-deep', href: '/courses' },
+  { title: 'Math & Logic', sub: 'Early Shapes & Numbers', count: '24 Games', icon: 'puzzle', tone: 'bg-mint-soft text-[#1f6b24]', href: '/courses' },
+];
+
+const ACTIVITY_ART = [
+  '/assets/educulture/activity-origami.jpg',
+  '/assets/educulture/activity-nile.jpg',
+  '/assets/educulture/activity-nordic.jpg',
+];
+
+const TAGS = ['For You', 'World Cultures', 'Learning Games', 'Songs'];
 
 export default function DashboardPage() {
   const [streak, setStreak] = useState<UserStreakDto | null>(null);
@@ -21,8 +38,13 @@ export default function DashboardPage() {
   const [subscription, setSubscription] = useState<UserSubscriptionDto | null>(null);
   const [recommendations, setRecommendations] = useState<UserRecommendationsDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [name, setName] = useState('Explorer');
+  const [tag, setTag] = useState(TAGS[0]);
 
   useEffect(() => {
+    const user = authStorage.getUser();
+    if (user?.profile?.firstName) setName(user.profile.firstName);
+
     async function loadDashboardData() {
       try {
         const [streakRes, achRes, quotaRes, subRes, recRes] = await Promise.all([
@@ -49,23 +71,23 @@ export default function DashboardPage() {
             recommendations: [
               {
                 id: 'starter-1',
-                title: 'Vowel & Consonant Precision Drill',
-                description: 'Practice challenging phonemes with interactive waveform feedback.',
+                title: 'Origami Animal Folding',
+                description: 'Fold playful cranes and practise the words “fold”, “wing” and “paper”.',
                 type: 'pronunciation_drill' as const,
                 targetSkill: 'pronunciation' as const,
                 actionUrl: '/courses/english-basics/lessons/1',
-                level: 'Intermediate',
-                reason: 'Focusing on phoneme accuracy will quickly raise your overall speaking band score.',
+                level: 'Beginner',
+                reason: 'Short sounds are great for tiny mouths — try saying each word out loud!',
               },
               {
                 id: 'starter-2',
-                title: 'Fast-Paced Everyday Conversation',
-                description: 'Train speaking with fewer hesitation pauses with an AI Friend partner.',
+                title: 'Nile River Boat Journey',
+                description: 'Chat with a friendly buddy while counting hippos along the river.',
                 type: 'conversation' as const,
                 targetSkill: 'fluency' as const,
                 actionUrl: '/conversations',
-                level: 'Intermediate',
-                reason: 'Build continuous speech rhythm and natural conversational confidence.',
+                level: 'Beginner',
+                reason: 'Talking about what you see builds confident, happy speaking.',
               },
             ],
           })),
@@ -86,367 +108,240 @@ export default function DashboardPage() {
     loadDashboardData();
   }, []);
 
-  const getStreakStatusBadge = () => {
-    if (!streak) return null;
-    if (streak.isActiveToday) {
-      return (
-        <span className="rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1 text-xs font-semibold flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Active Today
-        </span>
-      );
-    }
-    if (streak.streakStatus === 'pending') {
-      return (
-        <span className="rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 text-xs font-semibold flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping" /> Practice Today to Keep Streak
-        </span>
-      );
-    }
-    return (
-      <span className="rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 px-3 py-1 text-xs font-semibold flex items-center gap-1">
-        Streak Reset · Start a new streak!
-      </span>
-    );
-  };
+  const limit = quota?.limit ?? 10;
+  const used = quota?.usedToday ?? 2;
+  const pct = quota?.isUnlimited ? 100 : Math.min(100, (used / limit) * 100);
+  const unlocked = achievements.filter((a) => a.isUnlocked).length;
+  const points = (streak?.currentStreak ?? 0) * 40 + unlocked * 20;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl">🎙️</span>
-            <span className="text-lg font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Daily speaking with me (DSWM)
-            </span>
-          </Link>
+    <main className="container-page py-6 sm:py-8 lg:py-10" aria-busy={loading}>
+      <h1 className="sr-only">Explore</h1>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
-            <Link href="/dashboard" className="text-indigo-400 font-semibold">
-              Dashboard
-            </Link>
-            <Link href="/conversations" className="transition hover:text-white">
-              AI Practice
-            </Link>
-            <Link href="/courses" className="transition hover:text-white">
-              Courses
-            </Link>
-            <Link href="/pricing" className="transition hover:text-white">
-              Pricing
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            {subscription?.isUnlimited ? (
-              <span className="rounded-xl border border-indigo-500/40 bg-indigo-500/20 px-3 py-1.5 text-xs font-bold text-indigo-300">
-                ⭐ Premium Pro
-              </span>
-            ) : (
-              <Link
-                href="/pricing"
-                className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 hover:opacity-90 transition"
-              >
-                ⚡ Upgrade Pro
-              </Link>
-            )}
+      {/* Welcome row */}
+      <section className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sun text-ink shadow-[0_3px_0_var(--color-sun-deep)] sm:h-14 sm:w-14">
+            <Icon name="user" size={26} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand">Welcome back</p>
+            <p className="truncate text-xl font-extrabold text-ink sm:text-2xl lg:text-3xl">Hi {name}!</p>
           </div>
         </div>
-      </header>
+        <span className="badge badge-sun !px-3.5 !py-2 !text-xs !normal-case !tracking-normal">
+          <Icon name="star" size={14} /> {points} pts
+        </span>
+      </section>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl w-full flex-1 px-6 py-8 space-y-8">
-        {/* Welcome & Quota Top Row */}
-        <div className="grid gap-6 md:grid-cols-3">
-          {/* Streak Card */}
-          <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-950/30 via-slate-900/60 to-slate-900/90 p-6 backdrop-blur-md relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 h-28 w-28 rounded-full bg-amber-500/10 blur-2xl" />
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase tracking-wider font-bold text-amber-400">
-                Daily Streak
-              </span>
-              {getStreakStatusBadge()}
-            </div>
-
-            <div className="flex items-baseline gap-3 mb-2">
-              <span className="text-5xl font-black text-white flex items-center gap-2">
-                <span className="animate-pulse">🔥</span> {streak?.currentStreak ?? 0}
-              </span>
-              <span className="text-sm text-slate-400">days</span>
-            </div>
-
-            <p className="text-xs text-slate-400 mb-4">
-              Personal best: <strong>{streak?.longestStreak ?? 0} days</strong>
-            </p>
-
-            <Link
-              href="/conversations"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 transition"
-            >
-              Practice now to grow your streak →
-            </Link>
-          </div>
-
-          {/* Quota & Plan Card */}
-          <div className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/30 via-slate-900/60 to-slate-900/90 p-6 backdrop-blur-md relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 h-28 w-28 rounded-full bg-indigo-500/10 blur-2xl" />
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase tracking-wider font-bold text-indigo-400">
-                Practice Allowance
-              </span>
-              <span className="rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-3 py-1 text-xs font-semibold">
-                {subscription?.planName || quota?.planName || 'Free Plan'}
-              </span>
-            </div>
-
-            {quota?.isUnlimited ? (
-              <div>
-                <div className="text-3xl font-extrabold text-white mb-2 flex items-center gap-2">
-                  <span>♾️</span> Unlimited
-                </div>
-                <p className="text-xs text-slate-400 mb-6">
-                  You have full unlimited access to all AI conversation tutors and assessment drills.
-                </p>
-              </div>
-            ) : (
-              <div>
-                <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-4xl font-extrabold text-white">
-                    {quota?.remaining ?? 8}
-                  </span>
-                  <span className="text-sm text-slate-400">
-                    / {quota?.limit ?? 10} sessions remaining today
-                  </span>
-                </div>
-
-                {/* Progress Bar */}
-                <div className="w-full bg-slate-800 rounded-full h-2.5 mb-4 overflow-hidden">
-                  <div
-                    className="bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 rounded-full transition-all duration-500"
-                    style={{
-                      width: `${Math.min(100, ((quota?.usedToday ?? 2) / (quota?.limit ?? 10)) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {!quota?.isUnlimited && (
-              <Link
-                href="/pricing"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400 hover:text-indigo-300 transition"
-              >
-                Upgrade to Premium for unlimited access →
-              </Link>
-            )}
-          </div>
-
-          {/* Quick Start Card */}
-          <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-br from-purple-950/30 via-slate-900/60 to-slate-900/90 p-6 backdrop-blur-md flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs uppercase tracking-wider font-bold text-purple-400">
-                  Quick Studio
-                </span>
-                <span className="text-2xl">🎧</span>
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Ready to Speak?</h3>
-              <p className="text-xs text-slate-400 mb-6">
-                Connect with an AI Teacher or mock Examiner to build confidence immediately.
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+        <div className="min-w-0 space-y-8">
+          {/* Today's quest */}
+          <section aria-labelledby="quest" className="card-cloud flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-coral-deep">
+                <Icon name="flame" size={14} /> Today&apos;s quest · {streak?.currentStreak ?? 0} day streak
               </p>
-            </div>
-
-            <Link
-              href="/conversations"
-              className="w-full text-center rounded-2xl bg-indigo-600 py-3 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 transition"
-            >
-              Start AI Conversation
-            </Link>
-          </div>
-        </div>
-
-        {/* Personalized Recommendations Section */}
-        <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-6 backdrop-blur-md">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-white">Adaptive Learning Path</h2>
-                {recommendations?.weakestSkill && (
-                  <span className="rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 px-2.5 py-0.5 text-[11px] font-semibold capitalize">
-                    Focus: {recommendations.weakestSkill}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-400 mt-1">
-                Personalized lessons curated based on your recent pronunciation and speech metrics.
-              </p>
-            </div>
-            <Link
-              href="/courses"
-              className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition"
-            >
-              View all courses →
-            </Link>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            {recommendations?.recommendations.map((rec) => (
-              <div
-                key={rec.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-800/40 p-5 transition hover:border-indigo-500/40 hover:bg-slate-800/70"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="rounded-lg bg-indigo-500/20 text-indigo-300 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
-                      {rec.targetSkill}
-                    </span>
-                    <span className="text-[11px] text-slate-400">{rec.level}</span>
-                  </div>
-                  <h4 className="text-base font-bold text-white mb-2 group-hover:text-indigo-300 transition">
-                    {rec.title}
-                  </h4>
-                  <p className="text-xs text-slate-300 mb-3 leading-relaxed">
-                    {rec.description}
-                  </p>
-                  <p className="text-[11px] text-amber-300/80 bg-amber-500/10 rounded-xl p-2.5 border border-amber-500/20 mb-4">
-                    💡 <em>{rec.reason}</em>
-                  </p>
-                </div>
-
-                <Link
-                  href={rec.actionUrl}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400 group-hover:text-indigo-300 transition"
-                >
-                  Start Practice →
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Gamification Achievements Showcase */}
-        <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-6 backdrop-blur-md">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <span>🏆</span> Speaking Achievements & Badges
+              <h2 id="quest" className="mt-1 text-lg font-extrabold leading-snug text-ink sm:text-xl">
+                {quota?.isUnlimited
+                  ? 'Unlimited adventures await today!'
+                  : `Talk with your buddy ${Math.min(limit, 3)} times to earn today's stamp`}
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Earn badges as you hit conversational milestones and maintain your streak.
-              </p>
-            </div>
-            <span className="text-xs font-medium text-slate-400">
-              {achievements.filter((a) => a.isUnlocked).length} / {achievements.length || 5} Unlocked
-            </span>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(achievements.length > 0
-              ? achievements
-              : [
-                  {
-                    id: 'first-conv',
-                    achievementId: 'first-conv',
-                    title: 'First Conversation',
-                    description: 'Complete your first AI speaking conversation',
-                    iconUrl: null,
-                    unlockedAt: new Date().toISOString(),
-                    isUnlocked: true,
-                    progress: 100,
-                  },
-                  {
-                    id: 'streak-7',
-                    achievementId: 'streak-7',
-                    title: '7-Day Streak',
-                    description: 'Practice English for 7 consecutive days',
-                    iconUrl: null,
-                    unlockedAt: '',
-                    isUnlocked: false,
-                    progress: 28,
-                  },
-                  {
-                    id: 'streak-30',
-                    achievementId: 'streak-30',
-                    title: '30-Day Streak',
-                    description: 'Practice English for 30 consecutive days',
-                    iconUrl: null,
-                    unlockedAt: '',
-                    isUnlocked: false,
-                    progress: 10,
-                  },
-                  {
-                    id: 'conv-100',
-                    achievementId: 'conv-100',
-                    title: '100 Conversations',
-                    description: 'Complete 100 AI speaking conversations',
-                    iconUrl: null,
-                    unlockedAt: '',
-                    isUnlocked: false,
-                    progress: 15,
-                  },
-                  {
-                    id: 'min-1000',
-                    achievementId: 'min-1000',
-                    title: '1000 Minutes Speaking',
-                    description: 'Accumulate 1000 minutes of English speaking practice',
-                    iconUrl: null,
-                    unlockedAt: '',
-                    isUnlocked: false,
-                    progress: 5,
-                  },
-                ]
-            ).map((ach) => (
-              <div
-                key={ach.id}
-                className={`relative flex items-start gap-4 rounded-2xl p-4 border transition ${
-                  ach.isUnlocked
-                    ? 'border-amber-500/40 bg-gradient-to-br from-amber-950/20 via-slate-800/60 to-slate-900 shadow-md shadow-amber-500/10'
-                    : 'border-slate-800/80 bg-slate-900/40 opacity-75'
-                }`}
-              >
+              <div className="mt-3 flex items-center gap-3">
                 <div
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-inner ${
-                    ach.isUnlocked
-                      ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950'
-                      : 'bg-slate-800 text-slate-500'
-                  }`}
+                  className="progress-track flex-1"
+                  role="progressbar"
+                  aria-valuenow={Math.round(pct)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Today's activity progress"
                 >
-                  {ach.isUnlocked ? '🎖️' : '🔒'}
+                  <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <h4 className="text-sm font-bold text-white truncate">{ach.title}</h4>
-                    {ach.isUnlocked && (
-                      <span className="rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5">
-                        Unlocked
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-400 line-clamp-2 mb-2">
-                    {ach.description}
-                  </p>
-
-                  {!ach.isUnlocked && (
-                    <div>
-                      <div className="flex justify-between text-[10px] text-slate-500 mb-1">
-                        <span>Progress</span>
-                        <span>{ach.progress ?? 0}%</span>
-                      </div>
-                      <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className="bg-amber-500 h-1.5 rounded-full"
-                          style={{ width: `${ach.progress ?? 0}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <span className="text-xs font-extrabold text-ink-soft">
+                  {quota?.isUnlimited ? '∞' : `${used}/${limit}`}
+                </span>
               </div>
+            </div>
+            <Link href="/conversations" className="btn btn-primary btn-lg w-full sm:w-auto">
+              Resume
+              <Icon name="arrowRight" size={18} />
+            </Link>
+          </section>
+
+          {/* Filter chips */}
+          <div className="scroll-x -mx-4 px-4 sm:mx-0 sm:px-0" role="group" aria-label="Browse by">
+            {TAGS.map((t) => (
+              <button key={t} type="button" className="chip" aria-pressed={tag === t} onClick={() => setTag(t)}>
+                {t === TAGS[0] && <Icon name="star" size={14} />}
+                {t}
+              </button>
             ))}
           </div>
-        </section>
-      </main>
-    </div>
+
+          {/* Story of the day */}
+          <section aria-labelledby="story" className="card-cloud overflow-hidden shadow-[var(--shadow-float)]">
+            <div className="grid md:grid-cols-2">
+              <div className="relative aspect-[16/10] md:aspect-auto md:min-h-72">
+                <Image
+                  src="/assets/educulture/story-lanterns.jpg"
+                  alt="A panda and a bunny in a boat among floating lanterns"
+                  fill
+                  priority
+                  sizes="(min-width: 768px) 420px, 100vw"
+                  className="object-cover"
+                />
+                <span className="badge badge-ink absolute left-3 top-3">
+                  <Icon name="stories" size={12} /> Story of the day
+                </span>
+              </div>
+              <div className="flex flex-col justify-center p-5 sm:p-7">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-coral">Vietnam</span>
+                  <span className="text-xs font-bold text-ink-soft">8 mins · read &amp; play</span>
+                </div>
+                <h2 id="story" className="mt-2 text-2xl font-extrabold leading-tight text-ink">
+                  Tales of the Floating Lanterns
+                </h2>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-ink-soft sm:text-base">
+                  Follow Linh as she crafts a glowing lotus lantern and makes a wish on the tranquil river of
+                  Hoi An.
+                </p>
+                <div className="mt-5 flex items-center gap-3">
+                  <Link href="/courses" className="btn btn-primary btn-lg flex-1 sm:flex-none">
+                    <Icon name="play" size={18} /> Listen &amp; Play
+                  </Link>
+                  <button type="button" className="btn btn-soft btn-icon" aria-label="Save story for later">
+                    <Icon name="bookmark" size={20} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Pathways */}
+          <section aria-labelledby="pathways">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 id="pathways" className="flex items-center gap-2 text-xl font-extrabold text-ink">
+                <Icon name="explore" size={22} className="text-brand" /> Learning Pathways
+              </h2>
+              <Link href="/courses" className="text-sm font-bold text-brand hover:underline">
+                Explore all
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              {PATHWAYS.map((p) => (
+                <Link key={p.title} href={p.href} className="card-cloud card-lift flex flex-col gap-3 p-4">
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${p.tone}`}>
+                    <Icon name={p.icon} size={24} />
+                  </span>
+                  <div>
+                    <p className="font-extrabold text-ink">{p.title}</p>
+                    <p className="truncate text-xs font-medium text-ink-soft">{p.sub}</p>
+                  </div>
+                  <p className="mt-auto flex items-center gap-1 text-xs font-extrabold text-brand">
+                    {p.count} <Icon name="arrowRight" size={14} />
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Recommended activities */}
+          <section aria-labelledby="trending">
+            <div className="mb-3">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+                Picked for you{recommendations?.weakestSkill ? ` · focus on ${recommendations.weakestSkill}` : ''}
+              </p>
+              <h2 id="trending" className="text-xl font-extrabold text-ink">Trending Activities</h2>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {recommendations?.recommendations.map((rec, i) => (
+                <article key={rec.id} className="card-cloud card-lift flex items-center gap-4 p-3 pr-4">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
+                    <Image
+                      src={ACTIVITY_ART[i % ACTIVITY_ART.length]}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                      <span className="badge badge-sun">{rec.targetSkill}</span>
+                      <span className="text-xs font-bold text-ink-soft">{rec.level}</span>
+                    </div>
+                    <h3 className="truncate font-extrabold text-ink">{rec.title}</h3>
+                    <p className="line-clamp-2 text-xs font-medium text-ink-soft sm:text-sm">{rec.description}</p>
+                  </div>
+                  <Link href={rec.actionUrl} className="btn btn-primary btn-icon shrink-0 !h-11 !w-11 !min-h-11" aria-label={`Start ${rec.title}`}>
+                    <Icon name="play" size={18} />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* Side column (stacks under content on small screens) */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <section aria-labelledby="passport-preview" className="card-cloud p-5">
+            <div className="flex items-center justify-between">
+              <h2 id="passport-preview" className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                <Icon name="passport" size={20} className="text-brand" /> My Passport
+              </h2>
+              <Link href="/passport" className="text-sm font-bold text-brand hover:underline">
+                View all
+              </Link>
+            </div>
+            <p className="mt-1 text-xs font-semibold text-ink-soft">
+              {unlocked} / {achievements.length || 5} stamps collected · best streak {streak?.longestStreak ?? 0} days
+            </p>
+            <ul className="mt-4 grid grid-cols-5 gap-2 lg:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, i) => {
+                const got = i < unlocked || (achievements.length === 0 && i === 0);
+                return (
+                  <li
+                    key={i}
+                    className={`flex aspect-square items-center justify-center rounded-2xl ${
+                      got ? 'bg-sun text-ink shadow-[0_3px_0_var(--color-sun-deep)]' : 'bg-sky-soft text-ink-soft/60'
+                    }`}
+                  >
+                    <Icon name={got ? 'star' : 'lock'} size={20} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section aria-labelledby="parent-zone" className="rounded-[1.5rem] border-[1.5px] border-line bg-gradient-to-br from-white to-sky-soft p-5">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="parent-zone" className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                <Icon name="shield" size={20} className="text-brand" /> Parent &amp; Family Safe Zone
+              </h2>
+              <span className="badge badge-mint shrink-0">100% ad-free</span>
+            </div>
+            <p className="mt-2 text-sm font-medium leading-relaxed text-ink-soft">
+              Certified by early childhood educators. Download activities for road trips and flights — no
+              internet needed.
+            </p>
+            <dl className="mt-4 flex items-center justify-between rounded-2xl bg-white p-3 text-sm">
+              <dt className="font-bold text-ink-soft">Plan</dt>
+              <dd className="font-extrabold text-ink">{subscription?.planName || quota?.planName || 'Free'}</dd>
+            </dl>
+            {subscription?.isUnlimited ? (
+              <p className="mt-3 flex items-center gap-1.5 text-sm font-extrabold text-[#1f6b24]">
+                <Icon name="check" size={16} /> Premium unlocked — unlimited adventures
+              </p>
+            ) : (
+              <Link href="/pricing" className="btn btn-sun mt-4 w-full">
+                <Icon name="bolt" size={16} /> Upgrade for unlimited play
+              </Link>
+            )}
+          </section>
+        </aside>
+      </div>
+    </main>
   );
 }

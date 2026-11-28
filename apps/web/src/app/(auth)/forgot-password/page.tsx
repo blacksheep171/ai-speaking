@@ -29,10 +29,10 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
+    <div className="card-cloud p-6 sm:p-8 shadow-[var(--shadow-float)]">
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Reset Password</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-2xl font-extrabold text-ink">Reset Password</h1>
+        <p className="text-sm text-ink-soft mt-1">
           {sent
             ? 'Check your inbox for the reset link'
             : 'Enter your email address to receive a password reset link'}
@@ -40,19 +40,19 @@ export default function ForgotPasswordPage() {
       </div>
 
       {error && (
-        <div className="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
+        <div className="mb-6 rounded-2xl border border-danger/30 bg-danger-soft p-3 text-sm font-semibold text-danger">
           {error}
         </div>
       )}
 
       {sent ? (
         <div className="space-y-6">
-          <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm text-center">
+          <div className="rounded-2xl border border-mint/30 bg-mint-soft p-4 text-sm font-semibold text-[#1f6b24] text-center">
             If an account exists for <span className="font-semibold">{email}</span>, we have sent instructions to reset your password.
           </div>
           <Link
             href="/login"
-            className="block w-full text-center py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition-colors"
+            className="btn btn-primary btn-lg w-full"
           >
             Back to Sign In
           </Link>
@@ -60,21 +60,21 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <label className="block text-sm font-bold text-ink mb-1.5">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition-colors"
+              className="input-kid"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-sm transition-colors shadow-sm flex items-center justify-center"
+            className="btn btn-primary btn-lg w-full"
           >
             {loading ? (
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
@@ -82,9 +82,9 @@ export default function ForgotPasswordPage() {
             {loading ? 'Sending link...' : 'Send Reset Link'}
           </button>
 
-          <p className="text-center text-sm text-gray-600 mt-6">
+          <p className="text-center text-sm text-ink-soft mt-6">
             Remember your password?{' '}
-            <Link href="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
+            <Link href="/login" className="font-semibold text-brand hover:underline">
               Sign in
             </Link>
           </p>

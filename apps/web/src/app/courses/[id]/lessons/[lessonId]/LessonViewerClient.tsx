@@ -66,7 +66,7 @@ export function MarkCompleteButton({ lessonId, initialCompleted }: MarkCompleteB
 
   if (completed) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-medium text-emerald-400">
+ <div className="flex items-center gap-2 rounded-2xl border border-mint/40 bg-mint-soft px-5 py-3 text-sm font-medium text-[#1f6b24]">
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
         </svg>
@@ -79,7 +79,7 @@ export function MarkCompleteButton({ lessonId, initialCompleted }: MarkCompleteB
     <button
       onClick={handleMark}
       disabled={loading}
-      className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:bg-indigo-500 hover:shadow-indigo-500/40 disabled:cursor-not-allowed disabled:opacity-60"
+ className="flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand hover:shadow-brand/20 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading ? (
         <>
@@ -126,20 +126,20 @@ export function LessonViewerClient({
     <div className="space-y-6">
       {/* Progress bar */}
       <div className="flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700/50">
+ <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sky-soft">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-sky to-brand transition-all duration-500"
             style={{ width: `${(currentIndex / totalLessons) * 100}%` }}
           />
         </div>
-        <span className="flex-shrink-0 text-xs text-slate-500">
+ <span className="flex-shrink-0 text-xs text-ink-soft">
           {currentIndex}/{totalLessons} lessons
         </span>
       </div>
 
       {/* Content blocks */}
       {contents.length === 0 ? (
-        <div className="rounded-2xl border border-slate-700/40 bg-slate-800/20 py-16 text-center text-slate-500">
+ <div className="rounded-3xl border border-line bg-ice py-16 text-center text-ink-soft">
           No content available for this lesson yet.
         </div>
       ) : (
@@ -155,12 +155,12 @@ export function LessonViewerClient({
       )}
 
       {/* Actions: Complete + Nav */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-700/40 pt-6">
+ <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <div className="flex flex-wrap gap-3">
           {prevLesson && (
             <a
               href={`/courses/${courseId}/lessons/${prevLesson.id}`}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-400 transition-all hover:border-slate-500 hover:text-slate-200"
+ className="flex items-center gap-1.5 rounded-2xl border border-line px-4 py-2.5 text-sm text-ink-soft transition-all hover:border-line hover:text-ink"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -171,7 +171,7 @@ export function LessonViewerClient({
           {nextLesson && (
             <a
               href={`/courses/${courseId}/lessons/${nextLesson.id}`}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-400 transition-all hover:border-slate-500 hover:text-slate-200"
+ className="flex items-center gap-1.5 rounded-2xl border border-line px-4 py-2.5 text-sm text-ink-soft transition-all hover:border-line hover:text-ink"
             >
               Next
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

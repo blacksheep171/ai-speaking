@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Icon } from '@/components/Icon';
 import { getCourses, type CourseSummary } from '@/lib/courses';
 
 export const metadata: Metadata = {
-  title: 'Courses — Daily speaking with me (DSWM)',
+  title: 'Stories & Courses — EduCulture World',
   description:
-    'Browse our curated English speaking courses. Filter by level and topic. Beginner to Advanced.',
+    'Browse illustrated cultural stories and learning courses for little explorers. Filter by level.',
 };
 
 // Revalidate every 5 minutes
@@ -14,83 +15,73 @@ export const revalidate = 300;
 const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 
 const LEVEL_COLORS: Record<string, string> = {
-  beginner: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  intermediate: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  advanced: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+  beginner: 'badge-mint',
+  intermediate: 'badge-sun',
+  advanced: 'badge-coral',
+};
+
+const LEVEL_LABEL: Record<string, string> = {
+  beginner: 'Little explorer',
+  intermediate: 'Junior explorer',
+  advanced: 'Super explorer',
 };
 
 function LevelBadge({ level }: { level: string }) {
-  const cls = LEVEL_COLORS[level] ?? 'bg-slate-500/20 text-slate-300 border-slate-500/30';
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${cls}`}>
-      {level}
-    </span>
-  );
+  const cls = LEVEL_COLORS[level] ?? 'badge-sky';
+  return <span className={`badge ${cls}`}>{LEVEL_LABEL[level] ?? level}</span>;
 }
 
 function CourseCard({ course }: { course: CourseSummary }) {
   return (
-    <Link
-      href={`/courses/${course.id}`}
-      className="group flex flex-col rounded-2xl border border-slate-700/50 bg-slate-800/40 backdrop-blur-sm transition-all duration-300 hover:border-indigo-500/40 hover:bg-slate-800/70 hover:shadow-xl hover:shadow-indigo-500/10 overflow-hidden"
-    >
+    <Link href={`/courses/${course.id}`} className="card-cloud card-lift group flex flex-col overflow-hidden">
       {/* Thumbnail */}
-      <div className="relative h-44 w-full bg-gradient-to-br from-indigo-900/60 to-slate-900 overflow-hidden">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-sky-soft to-sun-soft/60">
         {course.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={course.thumbnailUrl}
-            alt={course.title}
+            alt=""
+            loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center">
-            <span className="text-5xl opacity-40">📚</span>
+          <div className="flex h-full items-center justify-center text-brand/60">
+            <Icon name="stories" size={56} strokeWidth={1.5} />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent" />
-        <div className="absolute bottom-3 left-3">
+        <div className="absolute left-3 top-3">
           <LevelBadge level={course.level} />
         </div>
       </div>
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-5">
-        {/* Categories */}
         {course.categories.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-1.5">
             {course.categories.slice(0, 2).map(({ category }) => (
-              <span
-                key={category.id}
-                className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs text-indigo-300"
-              >
+              <span key={category.id} className="rounded-full bg-sky-soft px-2.5 py-0.5 text-xs font-bold text-brand-deep">
                 {category.name}
               </span>
             ))}
           </div>
         )}
 
-        <h3 className="mb-2 text-base font-semibold leading-snug text-white transition-colors group-hover:text-indigo-300">
+        <h3 className="mb-1.5 text-lg font-extrabold leading-snug text-ink transition-colors group-hover:text-brand">
           {course.title}
         </h3>
 
         {course.description && (
-          <p className="mb-4 line-clamp-2 flex-1 text-sm text-slate-400">{course.description}</p>
+          <p className="mb-4 line-clamp-2 flex-1 text-sm font-medium text-ink-soft">{course.description}</p>
         )}
 
-        {/* Footer stats */}
-        <div className="mt-auto flex items-center gap-4 border-t border-slate-700/40 pt-3 text-xs text-slate-500">
-          <span className="flex items-center gap-1">
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
+        <div className="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs font-bold text-ink-soft">
+          <span className="flex items-center gap-1.5">
+            <Icon name="stories" size={16} />
             {course._count.lessons} lessons
           </span>
-          <span className="flex items-center gap-1">
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            {course._count.enrollments.toLocaleString()} enrolled
+          <span className="flex items-center gap-1.5">
+            <Icon name="parents" size={16} />
+            {course._count.enrollments.toLocaleString()} explorers
           </span>
         </div>
       </div>
@@ -100,13 +91,13 @@ function CourseCard({ course }: { course: CourseSummary }) {
 
 function EmptyState({ filter }: { filter: string }) {
   return (
-    <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
-      <div className="mb-4 text-5xl">🔍</div>
-      <h3 className="mb-2 text-lg font-semibold text-white">No courses found</h3>
-      <p className="text-sm text-slate-400">
-        {filter
-          ? `No ${filter} courses available yet. Check back soon!`
-          : 'No courses published yet. Check back soon!'}
+    <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
+      <span className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-sky-soft text-brand">
+        <Icon name="search" size={36} />
+      </span>
+      <h3 className="mb-2 text-xl font-extrabold text-ink">No stories found yet</h3>
+      <p className="max-w-sm font-medium text-ink-soft">
+        {filter ? `No ${filter} stories are available yet. Check back soon!` : 'No stories published yet. Check back soon!'}
       </p>
     </div>
   );
@@ -127,106 +118,79 @@ export default async function CoursesPage({ searchParams }: PageProps) {
   try {
     result = await getCourses({ level: level || undefined, page, limit: 12 });
   } catch {
-    error = 'Failed to load courses. Please try again later.';
+    error = 'Failed to load stories. Please try again later.';
   }
 
   return (
-    <main className="min-h-screen px-6 py-12">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-10">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-sm text-indigo-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" />
-            Learning Catalog
-          </div>
-          <h1 className="mb-3 text-4xl font-bold text-white">
-            Explore Our{' '}
-            <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-              Courses
-            </span>
-          </h1>
-          <p className="max-w-2xl text-slate-400">
-            Structured learning paths designed to take you from beginner to fluent English speaker
-            with AI-powered feedback at every step.
-          </p>
-        </div>
+    <main className="container-page py-8 sm:py-12">
+      {/* Header */}
+      <header className="mb-8 max-w-2xl">
+        <span className="badge badge-sky"><Icon name="stories" size={12} /> Learning catalog</span>
+        <h1 className="text-headline mt-3 text-ink">
+          Cultural <span className="text-brand">stories &amp; courses</span>
+        </h1>
+        <p className="mt-2 font-medium text-ink-soft">
+          Illustrated adventures that take little explorers around the world — with gentle speaking
+          practice at every step.
+        </p>
+      </header>
 
-        {/* Level Filter */}
-        <div className="mb-8 flex flex-wrap gap-2">
+      {/* Level Filter */}
+      <nav className="scroll-x -mx-4 mb-8 px-4 sm:mx-0 sm:px-0" aria-label="Filter by level">
+        <Link href="/courses" className={`chip ${!level ? 'is-active' : ''}`} aria-current={!level ? 'page' : undefined}>
+          {!level && <Icon name="star" size={14} />} All levels
+        </Link>
+        {LEVELS.map((lvl) => (
           <Link
-            href="/courses"
-            className={`rounded-xl border px-4 py-2 text-sm font-medium transition-all ${
-              !level
-                ? 'border-indigo-500 bg-indigo-500/20 text-indigo-300'
-                : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-300'
-            }`}
+            key={lvl}
+            href={`/courses?level=${lvl}`}
+            className={`chip ${level === lvl ? 'is-active' : ''}`}
+            aria-current={level === lvl ? 'page' : undefined}
           >
-            All Levels
+            {level === lvl && <Icon name="star" size={14} />}
+            {LEVEL_LABEL[lvl]}
           </Link>
-          {LEVELS.map((lvl) => (
-            <Link
-              key={lvl}
-              href={`/courses?level=${lvl}`}
-              className={`rounded-xl border px-4 py-2 text-sm font-medium capitalize transition-all ${
-                level === lvl
-                  ? 'border-indigo-500 bg-indigo-500/20 text-indigo-300'
-                  : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-300'
-              }`}
-            >
-              {lvl}
-            </Link>
-          ))}
+        ))}
+      </nav>
+
+      {/* Error */}
+      {error && (
+        <div role="alert" className="mb-6 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">
+          {error}
         </div>
+      )}
 
-        {/* Error */}
-        {error && (
-          <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-            {error}
-          </div>
-        )}
+      {/* Course Grid */}
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {result && result.data.length === 0 && <EmptyState filter={level} />}
+        {result?.data.map((course) => (
+          <CourseCard key={course.id} course={course} />
+        ))}
 
-        {/* Course Grid */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {result && result.data.length === 0 && <EmptyState filter={level} />}
-          {result?.data.map((course) => (
-            <CourseCard key={course.id} course={course} />
+        {!result && !error &&
+          Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-80 animate-pulse rounded-3xl border border-line bg-white/60" />
           ))}
-
-          {/* Skeleton placeholders if loading is expected */}
-          {!result && !error &&
-            Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-80 animate-pulse rounded-2xl border border-slate-700/30 bg-slate-800/30"
-              />
-            ))}
-        </div>
-
-        {/* Pagination */}
-        {result && result.meta.totalPages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-2">
-            {page > 1 && (
-              <Link
-                href={`/courses?${level ? `level=${level}&` : ''}page=${page - 1}`}
-                className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition-all hover:border-slate-500 hover:text-white"
-              >
-                ← Previous
-              </Link>
-            )}
-            <span className="px-3 text-sm text-slate-500">
-              Page {page} of {result.meta.totalPages}
-            </span>
-            {page < result.meta.totalPages && (
-              <Link
-                href={`/courses?${level ? `level=${level}&` : ''}page=${page + 1}`}
-                className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition-all hover:border-slate-500 hover:text-white"
-              >
-                Next →
-              </Link>
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Pagination */}
+      {result && result.meta.totalPages > 1 && (
+        <nav className="mt-10 flex items-center justify-center gap-3" aria-label="Pagination">
+          {page > 1 && (
+            <Link href={`/courses?${level ? `level=${level}&` : ''}page=${page - 1}`} className="btn btn-soft btn-sm">
+              ← Previous
+            </Link>
+          )}
+          <span className="text-sm font-bold text-ink-soft">
+            Page {page} of {result.meta.totalPages}
+          </span>
+          {page < result.meta.totalPages && (
+            <Link href={`/courses?${level ? `level=${level}&` : ''}page=${page + 1}`} className="btn btn-soft btn-sm">
+              Next →
+            </Link>
+          )}
+        </nav>
+      )}
     </main>
   );
 }

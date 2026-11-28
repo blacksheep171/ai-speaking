@@ -24,7 +24,7 @@ export function VideoContent({ content }: { content: VideoContent }) {
   if (embedId && isYouTubeId(embedId)) {
     return (
       <div className="space-y-4">
-        <div className="overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-900">
+ <div className="overflow-hidden rounded-3xl border border-line bg-white">
           <div className="relative pb-[56.25%]">
             <iframe
               className="absolute inset-0 h-full w-full"
@@ -36,7 +36,7 @@ export function VideoContent({ content }: { content: VideoContent }) {
           </div>
         </div>
         {description && (
-          <p className="text-sm text-slate-400 leading-relaxed">{description}</p>
+ <p className="text-sm text-ink-soft leading-relaxed">{description}</p>
         )}
       </div>
     );
@@ -45,7 +45,7 @@ export function VideoContent({ content }: { content: VideoContent }) {
   if (url) {
     return (
       <div className="space-y-4">
-        <div className="overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-900">
+ <div className="overflow-hidden rounded-3xl border border-line bg-white">
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video
             controls
@@ -55,23 +55,23 @@ export function VideoContent({ content }: { content: VideoContent }) {
           />
         </div>
         {description && (
-          <p className="text-sm text-slate-400 leading-relaxed">{description}</p>
+ <p className="text-sm text-ink-soft leading-relaxed">{description}</p>
         )}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-slate-700/40 bg-slate-800/30 py-16">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-indigo-500/10 ring-1 ring-indigo-500/20">
-        <svg className="h-7 w-7 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+ <div className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-ice py-16">
+ <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand/10 ring-1 ring-brand/30">
+ <svg className="h-7 w-7 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
       <div className="text-center">
-        <p className="font-medium text-slate-300">Video not available</p>
-        <p className="mt-1 text-sm text-slate-500">Video content will be added soon.</p>
+ <p className="font-medium text-ink">Video not available</p>
+ <p className="mt-1 text-sm text-ink-soft">Video content will be added soon.</p>
       </div>
     </div>
   );

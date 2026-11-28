@@ -63,6 +63,11 @@ export async function getConversations(params?: {
   limit?: number;
   status?: string;
 }): Promise<{ data: ConversationItem[]; total: number; totalPages: number }> {
+  // If user is not logged in, return empty without triggering network request
+  if (typeof window !== 'undefined' && !localStorage.getItem('access_token')) {
+    return { data: [], total: 0, totalPages: 0 };
+  }
+
   const query = new URLSearchParams();
   if (params?.page) query.append('page', String(params.page));
   if (params?.limit) query.append('limit', String(params.limit));
