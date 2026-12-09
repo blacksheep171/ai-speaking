@@ -96,9 +96,9 @@ export function SiteHeader({ variant = 'app' }: { variant?: 'app' | 'marketing' 
               </span>
               <NotificationBell />
               <Link
-                href={initial ? '/passport' : '/login'}
+                href={initial ? '/account' : '/login'}
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-base font-extrabold text-white shadow-[0_3px_0_var(--color-brand-deep)]"
-                aria-label={initial ? 'Open my passport' : 'Log in'}
+                aria-label={initial ? 'Account settings' : 'Log in'}
               >
                 {initial ?? <Icon name="user" size={20} />}
               </Link>

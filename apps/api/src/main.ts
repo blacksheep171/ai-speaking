@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { createLogger } from '@ai-platform/logger';
 
 const log = createLogger('APIApp');
@@ -21,6 +22,9 @@ async function bootstrap() {
 
   // Security
   app.use(helmet());
+
+  // Global exception logging & formatting
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   // Global validation
   app.useGlobalPipes(

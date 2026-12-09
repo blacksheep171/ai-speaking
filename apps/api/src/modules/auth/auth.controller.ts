@@ -5,8 +5,10 @@ import {
   Req,
   HttpCode,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import type { JwtPayload } from '@ai-platform/auth';
 import { AuthService } from './auth.service.js';
 import {
   RegisterDto,
@@ -16,8 +18,10 @@ import {
   ResetPasswordDto,
   VerifyEmailDto,
   OAuthLoginDto,
+  ChangePasswordDto,
 } from './dto/index.js';
-import { Public } from './decorators/index.js';
+import { Public, CurrentUser } from './decorators/index.js';
+import { JwtAuthGuard } from './guards/index.js';
 
 @Controller('auth')
 export class AuthController {
@@ -91,5 +95,12 @@ export class AuthController {
     const ip = req.ip ?? req.socket.remoteAddress;
     const userAgent = req.headers['user-agent'];
     return this.authService.oauthLogin({ ...dto, provider: 'apple' }, ip, userAgent);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  async changePassword(@CurrentUser() user: JwtPayload, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(user.sub, dto);
   }
 }

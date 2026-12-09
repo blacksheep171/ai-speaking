@@ -24,6 +24,7 @@ import type {
   ResetPasswordDto,
   VerifyEmailDto,
   OAuthLoginDto,
+  ChangePasswordDto,
 } from './dto/index.js';
 
 const log = createLogger('AuthService');
@@ -81,19 +82,10 @@ export class AuthService {
         },
       });
 
-      if (ipAddress || userAgent) {
-        await tx.userDevice.create({
-          data: {
-            userId: newUser.id,
-            deviceName: userAgent?.substring(0, 250) ?? 'Web Browser',
-            ipAddress: ipAddress ?? null,
-            lastActiveAt: new Date(),
-          },
-        });
-      }
-
       return newUser;
     });
+
+    await this.recordUserDevice(user.id, ipAddress, userAgent);
 
     // Generate tokens
     const { accessToken, refreshToken } = await this.generateTokens(
@@ -156,23 +148,11 @@ export class AuthService {
     }
 
     // Update last login & device
-    await this.prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: user.id },
-        data: { lastLoginAt: new Date() },
-      });
-
-      if (ipAddress || userAgent) {
-        await tx.userDevice.create({
-          data: {
-            userId: user.id,
-            deviceName: userAgent?.substring(0, 250) ?? 'Web Browser',
-            ipAddress: ipAddress ?? null,
-            lastActiveAt: new Date(),
-          },
-        });
-      }
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
     });
+    await this.recordUserDevice(user.id, ipAddress, userAgent);
 
     const { accessToken, refreshToken } = await this.generateTokens(
       user.id,
@@ -305,6 +285,45 @@ export class AuthService {
   }
 
   /**
+   * Change password for an authenticated user
+   */
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    if (!user.passwordHash) {
+      throw new BadRequestException('This account uses social sign-in and does not have a password set');
+    }
+
+    const isCurrentValid = await comparePassword(dto.currentPassword, user.passwordHash);
+    if (!isCurrentValid) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException('New password must be different from your current password');
+    }
+
+    const newPasswordHash = await hashPassword(dto.newPassword);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newPasswordHash },
+    });
+
+    log.info({ userId }, 'User password changed successfully');
+
+    return {
+      success: true,
+      message: 'Password updated successfully',
+    };
+  }
+
+  /**
    * Verify user email with token
    */
   async verifyEmail(dto: VerifyEmailDto) {
@@ -357,16 +376,7 @@ export class AuthService {
         include: { profile: true, settings: true },
       });
 
-      if (ipAddress || userAgent) {
-        await this.prisma.userDevice.create({
-          data: {
-            userId: user.id,
-            deviceName: userAgent?.substring(0, 250) ?? `${provider} Client`,
-            ipAddress: ipAddress ?? null,
-            lastActiveAt: new Date(),
-          },
-        });
-      }
+      await this.recordUserDevice(user.id, ipAddress, userAgent ?? `${provider} Client`);
     }
 
     const { accessToken, refreshToken } = await this.generateTokens(
@@ -386,6 +396,25 @@ export class AuthService {
       accessToken,
       refreshToken,
     };
+  }
+
+  /**
+   * Record user device metadata without blocking authentication on failure
+   */
+  private async recordUserDevice(userId: string, ipAddress?: string, userAgent?: string) {
+    if (!ipAddress && !userAgent) return;
+    try {
+      await this.prisma.userDevice.create({
+        data: {
+          userId,
+          deviceName: userAgent ? userAgent.substring(0, 250) : 'Web Browser',
+          ipAddress: ipAddress ? ipAddress.substring(0, 50) : null,
+          lastActiveAt: new Date(),
+        },
+      });
+    } catch (err) {
+      log.warn({ err, userId }, 'Failed to record user device');
+    }
   }
 
   /**

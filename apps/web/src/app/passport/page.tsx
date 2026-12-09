@@ -83,9 +83,12 @@ export default function PassportPage() {
         ))}
       </ul>
 
-      <div className="mt-10 text-center">
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
         <Link href="/conversations" className="btn btn-primary btn-lg">
           <Icon name="mic" size={18} /> Earn a new stamp
+        </Link>
+        <Link href="/account" className="btn btn-soft btn-lg">
+          <Icon name="user" size={18} /> Edit account
         </Link>
       </div>
     </main>

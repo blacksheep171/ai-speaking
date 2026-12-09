@@ -36,28 +36,34 @@ export class UsersService {
    * Update user profile information
    */
   async updateProfile(userId: string, dto: UpdateProfileDto) {
+    let parsedBirthDate: Date | undefined;
+    if (dto.birthDate && dto.birthDate.trim() !== '') {
+      const candidate = new Date(dto.birthDate);
+      if (!Number.isNaN(candidate.getTime())) {
+        parsedBirthDate = candidate;
+      }
+    }
+
+    const avatarUrl =
+      dto.avatarUrl !== undefined && dto.avatarUrl.trim() === '' ? undefined : dto.avatarUrl;
+
+    const profileData = {
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      avatarUrl,
+      birthDate: parsedBirthDate,
+      country: dto.country,
+      nativeLanguage: dto.nativeLanguage,
+      englishLevel: dto.englishLevel,
+      learningGoal: dto.learningGoal,
+    };
+
     const profile = await this.prisma.userProfile.upsert({
       where: { userId },
-      update: {
-        firstName: dto.firstName,
-        lastName: dto.lastName,
-        avatarUrl: dto.avatarUrl,
-        birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined,
-        country: dto.country,
-        nativeLanguage: dto.nativeLanguage,
-        englishLevel: dto.englishLevel,
-        learningGoal: dto.learningGoal,
-      },
+      update: profileData,
       create: {
         userId,
-        firstName: dto.firstName,
-        lastName: dto.lastName,
-        avatarUrl: dto.avatarUrl,
-        birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined,
-        country: dto.country,
-        nativeLanguage: dto.nativeLanguage,
-        englishLevel: dto.englishLevel,
-        learningGoal: dto.learningGoal,
+        ...profileData,
       },
     });
 

@@ -43,6 +43,11 @@ export const authStorage = {
     }
   },
 
+  setUser(user: UserSession) {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem('user_session', JSON.stringify(user));
+  },
+
   clear() {
     if (typeof window === 'undefined') return;
     localStorage.removeItem('access_token');
