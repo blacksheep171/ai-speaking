@@ -8,6 +8,7 @@ import { authStorage } from '@/lib/auth';
 import {
   changePassword,
   getMe,
+  logoutSession,
   updateProfile,
   updateSettings,
   type UserMeResponse,
@@ -114,12 +115,12 @@ export default function AccountPage() {
     setProfileMsg(null);
     try {
       const updated = await updateProfile({
-        firstName: firstName.trim() || undefined,
-        lastName: lastName.trim() || undefined,
-        avatarUrl: avatarUrl.trim() || undefined,
-        birthDate: birthDate || undefined,
-        country: country.trim() || undefined,
-        nativeLanguage: nativeLanguage.trim() || undefined,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        avatarUrl: avatarUrl.trim(),
+        birthDate: birthDate.trim(),
+        country: country.trim(),
+        nativeLanguage: nativeLanguage.trim(),
         englishLevel: englishLevel || undefined,
         learningGoal: learningGoal || undefined,
       });
@@ -193,8 +194,8 @@ export default function AccountPage() {
     }
   };
 
-  const handleSignOut = () => {
-    authStorage.clear();
+  const handleSignOut = async () => {
+    await logoutSession();
     router.push('/login');
   };
 

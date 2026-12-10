@@ -28,7 +28,8 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    const { passwordHash: _, ...safeUser } = user;
+    const { passwordHash: _passwordHash, ...safeUser } = user;
+    void _passwordHash;
     return safeUser;
   }
 
@@ -36,24 +37,30 @@ export class UsersService {
    * Update user profile information
    */
   async updateProfile(userId: string, dto: UpdateProfileDto) {
-    let parsedBirthDate: Date | undefined;
-    if (dto.birthDate && dto.birthDate.trim() !== '') {
+    const normalizeText = (value?: string | null): string | null | undefined => {
+      if (value === undefined) return undefined;
+      if (value === null) return null;
+      const trimmed = value.trim();
+      return trimmed === '' ? null : trimmed;
+    };
+
+    let parsedBirthDate: Date | null | undefined;
+    if (dto.birthDate === null || (typeof dto.birthDate === 'string' && dto.birthDate.trim() === '')) {
+      parsedBirthDate = null;
+    } else if (dto.birthDate) {
       const candidate = new Date(dto.birthDate);
       if (!Number.isNaN(candidate.getTime())) {
         parsedBirthDate = candidate;
       }
     }
 
-    const avatarUrl =
-      dto.avatarUrl !== undefined && dto.avatarUrl.trim() === '' ? undefined : dto.avatarUrl;
-
     const profileData = {
-      firstName: dto.firstName,
-      lastName: dto.lastName,
-      avatarUrl,
+      firstName: normalizeText(dto.firstName),
+      lastName: normalizeText(dto.lastName),
+      avatarUrl: normalizeText(dto.avatarUrl),
       birthDate: parsedBirthDate,
-      country: dto.country,
-      nativeLanguage: dto.nativeLanguage,
+      country: normalizeText(dto.country),
+      nativeLanguage: normalizeText(dto.nativeLanguage),
       englishLevel: dto.englishLevel,
       learningGoal: dto.learningGoal,
     };

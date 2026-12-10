@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { authStorage } from '@/lib/auth';
+import { usePathname, useRouter } from 'next/navigation';
+import { AUTH_SESSION_EVENT, authStorage, type UserSession } from '@/lib/auth';
+import { logoutSession } from '@/lib/users';
 import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
 import { NotificationBell } from './NotificationBell';
@@ -39,16 +40,61 @@ function isActive(pathname: string, item: NavItem) {
 
 export function SiteHeader({ variant = 'app' }: { variant?: 'app' | 'marketing' }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [initial, setInitial] = useState<string | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [sessionUser, setSessionUser] = useState<UserSession | null>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const user = authStorage.getUser();
-    const name = user?.profile?.firstName || user?.email;
-    setInitial(name ? name.charAt(0).toUpperCase() : null);
+    const syncSession = () => {
+      setSessionUser(authStorage.getUser());
+    };
+
+    syncSession();
+    window.addEventListener(AUTH_SESSION_EVENT, syncSession);
+    window.addEventListener('storage', syncSession);
+    return () => {
+      window.removeEventListener(AUTH_SESSION_EVENT, syncSession);
+      window.removeEventListener('storage', syncSession);
+    };
   }, [pathname]);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setAccountOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAccountOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [accountOpen]);
+
+  const displayName =
+    [sessionUser?.profile?.firstName, sessionUser?.profile?.lastName].filter(Boolean).join(' ') ||
+    sessionUser?.email ||
+    '';
+  const initialSource = sessionUser?.profile?.firstName || sessionUser?.email;
+  const initial = initialSource ? initialSource.charAt(0).toUpperCase() : null;
+
+  const handleLogout = async () => {
+    setAccountOpen(false);
+    await logoutSession();
+    router.push('/login');
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b-[1.5px] border-line bg-white/85 backdrop-blur-xl">
@@ -95,13 +141,69 @@ export function SiteHeader({ variant = 'app' }: { variant?: 'app' | 'marketing' 
                 Ages 2–7
               </span>
               <NotificationBell />
-              <Link
-                href={initial ? '/account' : '/login'}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-base font-extrabold text-white shadow-[0_3px_0_var(--color-brand-deep)]"
-                aria-label={initial ? 'Account settings' : 'Log in'}
-              >
-                {initial ?? <Icon name="user" size={20} />}
-              </Link>
+              {sessionUser ? (
+                <div className="relative" ref={accountMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((v) => !v)}
+                    aria-label="Account settings"
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-brand text-base font-extrabold text-white shadow-[0_3px_0_var(--color-brand-deep)] transition-transform active:translate-y-0.5"
+                  >
+                    {sessionUser.profile?.avatarUrl ? (
+                      <img
+                        src={sessionUser.profile.avatarUrl}
+                        alt={displayName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      initial ?? <Icon name="user" size={20} />
+                    )}
+                  </button>
+
+                  {accountOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Account menu"
+                      className="animate-pop absolute right-0 mt-2 w-60 rounded-3xl border-[1.5px] border-line bg-white p-2 shadow-[var(--shadow-float)]"
+                    >
+                      <div className="border-b border-line px-3 py-2.5">
+                        <p className="truncate text-sm font-extrabold text-ink">{displayName}</p>
+                        <p className="truncate text-xs font-medium text-ink-soft">{sessionUser.email}</p>
+                      </div>
+                      <div className="mt-1 space-y-1">
+                        <Link
+                          href="/account"
+                          role="menuitem"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex min-h-10 items-center gap-2.5 rounded-2xl px-3 text-sm font-bold text-ink transition-colors hover:bg-sky-soft hover:text-brand"
+                        >
+                          <Icon name="user" size={17} />
+                          My Profile
+                        </Link>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={handleLogout}
+                          className="flex min-h-10 w-full items-center gap-2.5 rounded-2xl px-3 text-left text-sm font-bold text-coral-deep transition-colors hover:bg-red-50"
+                        >
+                          <Icon name="logout" size={17} />
+                          Logout
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-base font-extrabold text-white shadow-[0_3px_0_var(--color-brand-deep)]"
+                  aria-label="Log in"
+                >
+                  <Icon name="user" size={20} />
+                </Link>
+              )}
             </>
           ) : (
             <>

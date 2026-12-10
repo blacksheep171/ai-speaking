@@ -1,9 +1,9 @@
 # STATE.md
 # Project Memory — AI English Speaking Platform
 
-**Last Updated:** 2026-12-09
+**Last Updated:** 2026-12-10
 **Current Phase:** 8 — Account Information & Profile Settings
-**Next Action:** Test `/account` on live dev server and commit
+**Next Action:** Commit & push Account Settings dropdown + hydration & profile updates
 
 ---
 

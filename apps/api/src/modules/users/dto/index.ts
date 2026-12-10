@@ -1,40 +1,36 @@
-import { Transform } from 'class-transformer';
-import { IsBoolean, IsDateString, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsDateString, IsEnum, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 import { EnglishLevel, LearningGoal } from '@ai-platform/types';
-
-const emptyToUndefined = ({ value }: { value: unknown }) =>
-  typeof value === 'string' && value.trim() === '' ? undefined : value;
 
 export class UpdateProfileDto {
   @IsString()
   @IsOptional()
   @MaxLength(100)
-  firstName?: string;
+  firstName?: string | null;
 
   @IsString()
   @IsOptional()
   @MaxLength(100)
-  lastName?: string;
+  lastName?: string | null;
 
-  @Transform(emptyToUndefined)
+  @ValidateIf((_, value) => value !== null && value !== undefined && value !== '')
   @IsString()
   @IsOptional()
-  avatarUrl?: string;
+  avatarUrl?: string | null;
 
-  @Transform(emptyToUndefined)
+  @ValidateIf((_, value) => value !== null && value !== undefined && value !== '')
   @IsDateString()
   @IsOptional()
-  birthDate?: string;
+  birthDate?: string | null;
 
   @IsString()
   @IsOptional()
   @MaxLength(100)
-  country?: string;
+  country?: string | null;
 
   @IsString()
   @IsOptional()
   @MaxLength(50)
-  nativeLanguage?: string;
+  nativeLanguage?: string | null;
 
   @IsEnum(EnglishLevel)
   @IsOptional()

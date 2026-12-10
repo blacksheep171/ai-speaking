@@ -21,6 +21,7 @@
 - **Task 8.3.1**: Create `apps/web/src/app/account/layout.tsx` wrapping children in `AppShell`.
 - **Task 8.3.2**: Create `apps/web/src/app/account/page.tsx` with 3 sections (Profile Information form, Preferences & Notifications form, Change Password form) plus Account Summary & Sign Out button, with loading/saving/error/success states.
 - **Task 8.3.3**: Update `apps/web/src/components/SiteHeader.tsx` (and add a quick link in `apps/web/src/app/passport/page.tsx`) so logged-in users can navigate directly to `/account`.
+- **Task 8.3.4**: Add an Account dropdown menu on the avatar button in `apps/web/src/components/SiteHeader.tsx` with **My Profile** (`/account`) and **Logout** (`POST /auth/logout` + `authStorage.clear()` + redirect `/login`).
 
 ### Wave 4: Verification & Testing
 - **Task 8.4.1**: Run `pnpm typecheck`, `pnpm lint`, and `pnpm build` across the monorepo.

@@ -12,6 +12,14 @@ export interface UserSession {
   };
 }
 
+export const AUTH_SESSION_EVENT = 'auth-session-updated';
+
+function notifySessionChange() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AUTH_SESSION_EVENT));
+  }
+}
+
 export const authStorage = {
   setTokens(accessToken: string, refreshToken: string, user?: UserSession) {
     if (typeof window === 'undefined') return;
@@ -20,6 +28,7 @@ export const authStorage = {
     if (user) {
       localStorage.setItem('user_session', JSON.stringify(user));
     }
+    notifySessionChange();
   },
 
   getAccessToken(): string | null {
@@ -46,6 +55,7 @@ export const authStorage = {
   setUser(user: UserSession) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('user_session', JSON.stringify(user));
+    notifySessionChange();
   },
 
   clear() {
@@ -53,5 +63,6 @@ export const authStorage = {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('user_session');
+    notifySessionChange();
   },
 };

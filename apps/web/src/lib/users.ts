@@ -1,5 +1,6 @@
 import type { EnglishLevel, LearningGoal } from '@ai-platform/types';
 import { apiRequest } from './api';
+import { authStorage } from './auth';
 
 export interface UserProfileData {
   id?: string;
@@ -94,4 +95,17 @@ export async function changePassword(payload: ChangePasswordPayload): Promise<{ 
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+export async function logoutSession(): Promise<void> {
+  const refreshToken = authStorage.getRefreshToken();
+  if (refreshToken) {
+    await apiRequest('/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken }),
+    }).catch(() => {
+      // Best-effort token revocation; always clear local session
+    });
+  }
+  authStorage.clear();
 }
